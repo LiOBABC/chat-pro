@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UI 圆角调试台</title>
+  <link href="static/css/main.27198ffe.css" rel="stylesheet">
+  <link href="static/css/enhance.css" rel="stylesheet">
+  <style>
+    :root {
+      --dsw-alias-bg-base:#fff;--dsw-alias-bg-layer-2:#fff;--dsw-specific-input-major:#f7f8fa;--dsw-specific-menu:#fff;
+      --dsw-specific-login-input:#f5f6f8;--dsw-alias-border-l2:#e6e8ec;--dsw-alias-border-l2-darkmode-thin:#e6e8ec;
+      --dsw-alias-border-inverted:#e6e8ec;--dsw-alias-label-primary:#1f2329;--dsw-alias-label-secondary:#5c6370;
+      --dsw-alias-label-tertiary:#8a919e;--dsw-alias-label-caption:#a1a7b3;--dsw-alias-brand-text:#4d6bfe;
+      --dsw-alias-brand-primary:#4d6bfe;--dsw-alias-button-primary-fill:#8ea2ff;--dsw-alias-button-primary-hover:#7b91ff;
+      --dsw-alias-button-ghost-active-fill:#eef2ff;--dsw-alias-button-ghost-active-hover:#e4eaff;
+      --dsw-alias-button-ghost-active-border:#d6ddff;--dsw-alias-interactive-bg-hover:#f2f3f5;--dsw-alias-bg-skeleton:#f1f2f4;
+      --dsw-alias-state-error-primary:#e5484d;--dsw-static-neutral-bluish-00:#fff;
+      --dsw-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      --ds-transition-duration:.2s;--ds-ease-in-out:ease;--ds-control-height-xl:42px;--overlay-opacity:.48;
+      --ds-radius-composer:40px;--ds-radius-control:20px;--ds-radius-model-pill:20px;--ds-radius-model-menu:25px;
+      --ds-radius-send:20px;--ds-radius-effort-panel:30px;--ds-radius-effort-slider:30px;--ds-radius-settings-dialog:50px;
+      --ds-radius-settings-nav:20px;--ds-radius-provider-radio:20px;--ds-radius-provider-input:20px;--ds-radius-button:20px;
+      --ds-radius-tooltip:15px;--ds-radius-attachment:20px;--ds-radius-sidebar-button:20px;--ds-radius-message:30px;--ds-radius-toast:20px;
+      --ds-radius-model-option:30px;--ds-radius-effort-knob:20px;--ds-radius-modal:50px;
+    }
+    *{box-sizing:border-box}html,body{height:100%}
+    body{margin:0;background:#f4f6fa;color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-family)}
+    .debug-shell{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:100vh}
+    .debug-preview{height:100vh;overflow-y:auto;overflow-x:hidden;padding:26px 30px 48px}
+    .debug-heading{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+    .debug-heading h1{margin:0;font-size:20px}.debug-heading p{margin:0;color:var(--dsw-alias-label-tertiary);font-size:13px}
+    .debug-section{margin-bottom:24px;padding:18px;border:1px solid #e6e8ec;border-radius:18px;background:rgba(255,255,255,.72)}
+    .debug-section-title{margin:0 0 14px;color:var(--dsw-alias-label-tertiary);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+    .debug-app-row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:stretch}
+    .debug-sidebar{display:flex;flex-direction:column;min-height:380px;padding:14px;border-radius:0;background:#f7f9fc}
+    .debug-brand{color:var(--dsw-alias-brand-text);font-size:20px;font-weight:700;margin:6px 8px 18px}
+    .debug-newchat,.debug-settings{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;border:1px solid #e6e8ec;border-radius:var(--ds-radius-sidebar-button);background:#fff;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:default}
+    .debug-newchat{justify-content:flex-start;padding:0 14px}
+    .debug-side-label{margin:20px 8px 8px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+    .debug-session{padding:9px 10px;border-radius:var(--ds-radius-sidebar-button);color:var(--dsw-alias-label-secondary);font-size:13px}
+    .debug-session.active{background:#fff;color:var(--dsw-alias-label-primary);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .debug-sidebar-bottom{margin-top:auto}
+    .debug-chat-main{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px 16px 0;min-width:0}
+    .debug-greeting{margin:0 0 22px;font-size:24px;font-weight:600;text-align:center}
+    .debug-composer{width:min(720px,100%)}
+    .debug-composer-input{padding:16px 18px 8px;min-height:66px;color:var(--dsw-alias-label-caption);font-size:16px;line-height:24px}
+    .debug-composer .functionRow-ed6f47{margin-top:0}
+    .debug-icon-button{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:none;border-radius:var(--ds-radius-control)!important;background:transparent;color:var(--dsw-alias-label-primary);font-size:17px;cursor:default}
+    .debug-toolbar-right{display:flex;align-items:center;gap:8px}
+    .debug-overlay-stack{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+    .debug-model-menu{position:static!important}
+    .ds-model-option{display:flex;width:100%;align-items:center;justify-content:space-between;padding:8px 10px;border:0;border-radius:var(--ds-radius-model-menu)!important;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:default}
+    .ds-model-option:hover{background:var(--dsw-alias-interactive-bg-hover)}.ds-model-option+.ds-model-option{margin-top:5px}.ds-model-option-main{font-size:13px}
+    .debug-effort-panel{position:static!important}.ds-effort-slider{border-radius:var(--ds-radius-effort-slider)!important}
+    .debug-dialog-wrap{width:100%;max-width:760px}
+    .debug-settings-dialog{width:100%;min-height:430px;padding:20px 24px 22px;background:#fff;border-radius:var(--ds-radius-settings-dialog)!important;box-shadow:0 12px 36px rgba(15,23,42,.12)}
+    .debug-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .debug-dialog-title{font-size:16px;font-weight:600}.debug-dialog-close{border:0;background:transparent;font-size:18px;color:var(--dsw-alias-label-tertiary)}
+    .debug-settings-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px}
+    .debug-nav{display:flex;flex-direction:column;gap:4px}
+    .debug-nav-item{padding:10px 12px;border-radius:var(--ds-radius-settings-nav)!important;color:var(--dsw-alias-label-secondary);font-size:13px}
+    .debug-nav-item.active{background:#f2f4f8;color:var(--dsw-alias-label-primary)}
+    .debug-settings-content{min-width:0}.ds-provider-settings{min-height:0}.ds-provider-choice{margin-bottom:2px}
+    .ds-provider-radio{border-radius:var(--ds-radius-provider-radio)!important}
+    .ds-provider-field input{border-radius:var(--ds-radius-provider-input)!important}
+    .ds-provider-save{border-radius:var(--ds-radius-button)!important}.ds-provider-actions{margin-top:28px}
+    .debug-modal{width:430px;padding:22px 24px;background:#fff;border-radius:var(--ds-radius-settings-dialog)!important;box-shadow:0 12px 36px rgba(15,23,42,.14)}
+    .debug-modal-title{margin-bottom:12px;font-size:16px;font-weight:600}
+    .debug-modal-text{color:var(--dsw-alias-label-secondary);font-size:13px;line-height:1.8;white-space:pre-line}
+    .debug-modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+    .debug-btn{height:36px;padding:0 16px;border:1px solid #e6e8ec;border-radius:var(--ds-radius-button)!important;background:#fff;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:default}
+    .debug-btn.primary{border-color:transparent;background:var(--dsw-alias-brand-primary);color:#fff}
+    .debug-tooltip{display:inline-block;position:static!important;border-radius:var(--ds-radius-tooltip)!important;margin-top:8px}
+    .debug-attachment{display:inline-flex;align-items:center;gap:10px;width:240px;padding:10px 12px;border:1px solid #e6e8ec;border-radius:var(--ds-radius-attachment)!important;background:#fff;font-size:13px}
+    .debug-message{max-width:680px;padding:14px 18px;border-radius:var(--ds-radius-message)!important;background:#f7f8fa;color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.7}
+    .debug-toast{display:inline-block;padding:9px 14px;border-radius:var(--ds-radius-toast)!important;background:#1f2329;color:#fff;font-size:13px}
+    .debug-controls{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 22px 30px;border-left:1px solid #e6e8ec;background:#fff}
+    .debug-controls h2{margin:0 0 6px;font-size:17px}.debug-controls>p{margin:0 0 18px;color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:1.6}
+    .debug-slider-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}.debug-slider-label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;font-size:13px}
+    .debug-radius-input{width:86px;height:34px;padding:0 10px;border:1px solid #dfe3e9;border-radius:8px;background:#fff;color:#1f2329;font:inherit;font-size:13px;text-align:right;outline:none}
+    .debug-radius-input:focus{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 3px rgba(77,107,254,.12)}
+    .debug-actions{display:flex;gap:8px;margin:18px 0 12px}
+    .debug-export{width:100%;height:40px;border:none;border-radius:10px;background:var(--dsw-alias-brand-primary);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+    .debug-export.secondary{background:#eef2ff;color:var(--dsw-alias-brand-text)}
+    .debug-json{width:100%;min-height:190px;margin-top:10px;padding:12px;border:1px solid #e6e8ec;border-radius:10px;background:#f7f8fa;color:#1f2329;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+  </style>
+</head>
+<body>
+  <div class="debug-shell">
+    <main class="debug-preview">
+      <div class="debug-heading">
+        <h1>UI 圆角调试台</h1>
+        <p>所有组件仅作视觉示范，无实际功能；右侧滑块实时调整弧度。</p>
+      </div>
+
+      <section class="debug-section">
+        <h2 class="debug-section-title">对话页 / 输入区</h2>
+        <div class="debug-app-row">
+          <aside class="debug-sidebar">
+            <div class="debug-brand">deepseek</div>
+            <button class="debug-newchat" type="button">⊕ 开启新对话</button>
+            <div class="debug-side-label">今天</div>
+            <div class="debug-session active">新对话</div>
+            <div class="debug-session">圆角调试示例</div>
+            <div class="debug-sidebar-bottom">
+              <button class="debug-settings" type="button">⚙ 设置</button>
+            </div>
+          </aside>
+
+          <div class="debug-chat-main">
+            <h3 class="debug-greeting">今天有什么可以帮到你？</h3>
+            <div class="wrapper-ed6f47 home-ed6f47 debug-composer">
+              <div class="debug-composer-input">给 DeepSeek 发送消息</div>
+              <div class="functionRow-ed6f47">
+                <div class="toggles-ed6f47">
+                  <button class="toggle-ed6f47 selected-ed6f47" type="button">◈ 深度思考 快速 ⌄</button>
+                  <button class="toggle-ed6f47" type="button">◎ 智能搜索</button>
+                </div>
+                <div class="debug-toolbar-right">
+                  <button class="debug-icon-button" type="button" aria-label="语音输入">♩</button>
+                  <button class="debug-icon-button" type="button" aria-label="上传文件">⌕</button>
+                  <button class="ds-model-pill" type="button">● DeepSeek-V4.1-Flash ⌄</button>
+                  <button class="sendButton-ed6f47" type="button" aria-label="发送">↑</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="debug-section">
+        <h2 class="debug-section-title">弹层 / 菜单 / 思考等级</h2>
+        <div class="debug-overlay-stack">
+          <div class="ds-model-menu debug-model-menu">
+            <button class="ds-model-option" type="button"><span class="ds-model-option-main">DeepSeek-V4.1-Flash</span><span>Flash</span></button>
+            <button class="ds-model-option" type="button"><span class="ds-model-option-main">DeepSeek-V4-Pro</span><span>Pro</span></button>
+          </div>
+
+          <div class="ds-effort-panel debug-effort-panel">
+            <div class="ds-effort-head"><span>思考等级</span><b>标准</b></div>
+            <div class="ds-effort-slider" role="slider" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2" tabindex="0">
+              <div class="ds-effort-track"></div>
+              <div class="ds-effort-fill" style="width:66.6%"><div class="ds-effort-nebula"></div><div class="ds-effort-stars"></div></div>
+              <div class="ds-effort-knob" style="left:calc(13px + (2/3) * (100% - 26px))"></div>
+            </div>
+            <div class="ds-effort-labels">
+              <span class="ds-effort-label">关</span>
+              <span class="ds-effort-label">快速</span>
+              <span class="ds-effort-label active">标准</span>
+              <span class="ds-effort-label">深度</span>
+            </div>
+          </div>
+
+          <div><span class="tooltip-_94788 debug-tooltip">这里是一个提示框</span></div>
+        </div>
+      </section>
+
+      <section class="debug-section">
+        <h2 class="debug-section-title">设置 / 模型供应</h2>
+        <div class="debug-dialog-wrap">
+          <div class="debug-settings-dialog">
+            <div class="debug-dialog-head">
+              <div class="debug-dialog-title">设置</div>
+              <button class="debug-dialog-close" type="button">×</button>
+            </div>
+            <div class="debug-settings-body">
+              <div class="debug-nav">
+                <div class="debug-nav-item">⚙ 通用设置</div>
+                <div class="debug-nav-item">▤ 数据管理</div>
+                <div class="debug-nav-item active">◈ 模型供应</div>
+              </div>
+              <div class="debug-settings-content ds-provider-settings">
+                <div class="ds-provider-group-label">模型供应商</div>
+                <div class="ds-provider-choice" role="radiogroup" aria-label="模型供应商">
+                  <label class="ds-provider-radio is-selected"><input type="radio" checked name="provider-demo"> <span>DeepSeek API</span></label>
+                  <label class="ds-provider-radio"><input type="radio" name="provider-demo"> <span>Ollama</span></label>
+                </div>
+                <div class="ds-provider-field">
+                  <div class="ds-provider-label">API Key</div>
+                  <input type="password" value="sk-example-placeholder" readonly>
+                </div>
+                <div class="ds-provider-actions">
+                  <div class="ds-provider-message is-ok">已保存</div>
+                  <button class="ds-provider-save" type="button">保存</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="debug-section">
+        <h2 class="debug-section-title">确认弹窗 / 附件 / 消息 / Toast</h2>
+        <div class="debug-overlay-stack">
+          <div class="debug-modal">
+            <div class="debug-modal-title">探测 Ollama 模型能力</div>
+            <div class="debug-modal-text">保存前需要逐个探测 Ollama 模型的能力，以精确适配思考等级。
+
+该操作会占用较多模型/系统资源，模型数量多时可能非常慢。</div>
+            <div class="debug-modal-footer">
+              <button class="debug-btn" type="button">取消</button>
+              <button class="debug-btn primary" type="button">确定</button>
+            </div>
+          </div>
+
+          <div class="debug-attachment">▣ 示例附件.pdf <span style="margin-left:auto;color:#a1a7b3">PDF</span></div>
+          <div class="debug-message">这是一条普通消息气泡示例。<br>用于观察消息区域的圆角弧度。</div>
+          <div class="debug-toast">已保存</div>
+        </div>
+      </section>
+    </main>
+    <aside class="debug-controls">
+      <h2>弧度调节</h2>
+      <p>调整后导出 JSON。</p>
+      <div id="sliders"></div>
+      <div class="debug-actions">
+        <button class="debug-export" id="exportBtn" type="button">导出 JSON</button>
+        <button class="debug-export secondary" id="copyBtn" type="button">复制 JSON</button>
+      </div>
+      <textarea class="debug-json" id="jsonOut" readonly></textarea>
+    </aside>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var fields = [
+        { key: 'sidebarButton', label: '侧边栏按钮', min: 0, max: 999 },
+        { key: 'composer', label: '对话输入大面板', min: 0, max: 999 },
+        { key: 'control', label: '输入区功能按钮', min: 0, max: 999 },
+        { key: 'modelPill', label: '模型选择按钮', min: 0, max: 999 },
+        { key: 'modelMenu', label: '模型菜单', min: 0, max: 999 },
+        { key: 'modelOption', label: '模型菜单选项', min: 0, max: 999 },
+        { key: 'send', label: '发送按钮', min: 0, max: 999 },
+        { key: 'effortPanel', label: '思考等级面板', min: 0, max: 999 },
+        { key: 'effortSlider', label: '思考等级滑块', min: 0, max: 999 },
+        { key: 'effortKnob', label: '思考滑块圆点', min: 0, max: 999 },
+        { key: 'tooltip', label: '提示框', min: 0, max: 999 },
+        { key: 'settingsDialog', label: '设置弹窗', min: 0, max: 999 },
+        { key: 'settingsNav', label: '设置导航项', min: 0, max: 999 },
+        { key: 'providerRadio', label: '供应商单选按钮', min: 0, max: 999 },
+        { key: 'providerInput', label: '设置输入框', min: 0, max: 999 },
+        { key: 'button', label: '保存 / 确认按钮', min: 0, max: 999 },
+        { key: 'modal', label: '确认弹窗', min: 0, max: 999 },
+        { key: 'attachment', label: '附件卡片', min: 0, max: 999 },
+        { key: 'message', label: '消息气泡', min: 0, max: 999 },
+        { key: 'toast', label: 'Toast 提示', min: 0, max: 999 }
+      ];
+      var cssVars = {
+        sidebarButton: '--ds-radius-sidebar-button',
+        composer: '--ds-radius-composer', control: '--ds-radius-control', modelPill: '--ds-radius-model-pill',
+        modelMenu: '--ds-radius-model-menu', modelOption: '--ds-radius-model-option', send: '--ds-radius-send',
+        effortPanel: '--ds-radius-effort-panel', effortSlider: '--ds-radius-effort-slider', effortKnob: '--ds-radius-effort-knob',
+        tooltip: '--ds-radius-tooltip', settingsDialog: '--ds-radius-settings-dialog', settingsNav: '--ds-radius-settings-nav',
+        providerRadio: '--ds-radius-provider-radio', providerInput: '--ds-radius-provider-input',
+        button: '--ds-radius-button', modal: '--ds-radius-modal', attachment: '--ds-radius-attachment',
+        message: '--ds-radius-message', toast: '--ds-radius-toast'
+      };
+      var style = document.createElement('style');
+      style.textContent = [
+        '.wrapper-ed6f47{border-radius:var(--ds-radius-composer)!important}',
+        '.toggle-ed6f47,.debug-icon-button{border-radius:var(--ds-radius-control)!important}',
+        '.ds-model-pill{border-radius:var(--ds-radius-model-pill)!important}',
+        '.ds-model-menu{border-radius:var(--ds-radius-model-menu)!important}',
+        '.sendButton-ed6f47{border-radius:var(--ds-radius-send)!important}',
+        '.ds-effort-panel{border-radius:var(--ds-radius-effort-panel)!important}',
+        '.ds-effort-slider{border-radius:var(--ds-radius-effort-slider)!important}',
+        '.debug-settings-dialog,.content-_83af2{border-radius:var(--ds-radius-settings-dialog)!important}',
+        '.debug-nav-item,.navItem-_85c1b{border-radius:var(--ds-radius-settings-nav)!important}',
+        '.ds-provider-radio{border-radius:var(--ds-radius-provider-radio)!important}',
+        '.ds-provider-field input{border-radius:var(--ds-radius-provider-input)!important}',
+        '.ds-provider-save,.debug-btn{border-radius:var(--ds-radius-button)!important}',
+        '.tooltip-_94788{border-radius:var(--ds-radius-tooltip)!important}',
+        '.attachment-ed6f47,.debug-attachment{border-radius:var(--ds-radius-attachment)!important}',
+        '.debug-newchat,.debug-settings,.debug-session{border-radius:var(--ds-radius-sidebar-button)!important}',
+        '.debug-message{border-radius:var(--ds-radius-message)!important}',
+        '.debug-toast{border-radius:var(--ds-radius-toast)!important}',
+        '.ds-model-option{border-radius:var(--ds-radius-model-option)!important}',
+        '.ds-effort-knob{border-radius:var(--ds-radius-effort-knob)!important}',
+        '.debug-modal{border-radius:var(--ds-radius-modal)!important}'
+      ].join('\n');
+      document.head.appendChild(style);
+
+      var root = document.documentElement;
+      var values = {};
+      var slidersEl = document.getElementById('sliders');
+      var jsonOut = document.getElementById('jsonOut');
+
+      fields.forEach(function (field) {
+        var initial = parseFloat(getComputedStyle(root).getPropertyValue(cssVars[field.key]).trim());
+        if (!isFinite(initial)) initial = 0;
+        values[field.key] = initial;
+        var row = document.createElement('div');
+        row.className = 'debug-slider-row';
+        var label = document.createElement('label');
+        label.className = 'debug-slider-label';
+        label.innerHTML = '<span>' + field.label + '</span>';
+        var input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'debug-radius-input';
+        input.min = String(field.min);
+        input.max = String(field.max);
+        input.step = '1';
+        input.value = String(initial);
+        input.setAttribute('aria-label', field.label);
+        input.addEventListener('input', function () {
+          var n = Number(input.value);
+          if (!isFinite(n) || n < 0) n = 0;
+          values[field.key] = n;
+          root.style.setProperty(cssVars[field.key], n + 'px');
+          renderJson();
+        });
+        row.appendChild(label);
+        row.appendChild(input);
+        slidersEl.appendChild(row);
+      });
+
+      function renderJson() {
+        jsonOut.value = JSON.stringify(values, null, 2);
+      }
+      renderJson();
+
+      function download() {
+        var blob = new Blob([JSON.stringify(values, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'ui-radius-config.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function copy() {
+        var text = JSON.stringify(values, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        } else {
+          jsonOut.focus();
+          jsonOut.select();
+          document.execCommand('copy');
+        }
+      }
+
+      document.getElementById('exportBtn').addEventListener('click', download);
+      document.getElementById('copyBtn').addEventListener('click', copy);
+    })();
+  </script>
+</body>
+</html>
