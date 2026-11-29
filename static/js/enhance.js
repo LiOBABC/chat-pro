@@ -590,6 +590,27 @@
   /* ------------------------------------------------------------------
    Session preservation - restore active session on reload
    ------------------------------------------------------------------ */
+  function setCookie(name, value, days) {
+    try {
+      var expires = new Date(Date.now() + days * 86400000).toUTCString();
+      document.cookie = name + '=' + encodeURIComponent(value) +
+        '; expires=' + expires + '; path=/; SameSite=Lax';
+    } catch (_) {}
+  }
+
+  function getCookie(name) {
+    try {
+      var prefix = name + '=';
+      var parts = document.cookie ? document.cookie.split('; ') : [];
+      for (var i = 0; i < parts.length; i += 1) {
+        if (parts[i].indexOf(prefix) === 0) {
+          return decodeURIComponent(parts[i].slice(prefix.length));
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   function saveSessionState() {
     try {
       var activeId = null;
@@ -608,7 +629,8 @@
       
       if (activeId) {
         state.preservedSessionId = activeId;
-        sessionStorage.setItem('ds:active-session', activeId);
+        setCookie('ds_active_session', activeId, 365);
+        try { sessionStorage.setItem('ds:active-session', activeId); } catch (_) {}
       }
       
       // Save scroll position
@@ -626,20 +648,31 @@
     var savedId = null;
     var savedScroll = null;
     try {
-      savedId = sessionStorage.getItem('ds:active-session');
+      savedId = getCookie('ds_active_session') || sessionStorage.getItem('ds:active-session');
       savedScroll = sessionStorage.getItem('ds:scroll-top');
     } catch (_) {}
 
+    var restoreTries = 0;
     function doRestore() {
-      if (!savedId) return;
-      if (savedId === state.preservedSessionId) return;
-      state.preservedSessionId = savedId;
-      window.dispatchEvent(new CustomEvent('ds-restore-session', {
-        detail: { sessionId: savedId }
-      }));
+      if (!savedId || !window.__dsApp) return;
+      var appState = window.__dsApp.getState();
+      var exists = appState && Array.isArray(appState.sessions) &&
+        appState.sessions.some(function (session) { return session.id === savedId; });
+      if (exists) {
+        if (appState.activeId !== savedId) {
+          window.dispatchEvent(new CustomEvent('ds-restore-session', {
+            detail: { sessionId: savedId }
+          }));
+        }
+        state.preservedSessionId = savedId;
+        return;
+      }
+      restoreTries += 1;
+      if (restoreTries < 150) window.setTimeout(doRestore, 100);
     }
 
-    // Main bundle exposes window.__dsApp after it executes; wait for it.
+    // Main bundle exposes window.__dsApp after it executes; wait for it
+    // and for the session list to finish loading.
     if (window.__dsApp) {
       doRestore();
     } else {
@@ -1043,6 +1076,11 @@
     if (!state.root) return;
     patchFetch();
     installPromptResize();
+    window.addEventListener('beforeunload', saveSessionState);
+    window.addEventListener('pagehide', saveSessionState);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') saveSessionState();
+    });
     installDomGuard();
     installNetworkSignal();
     installDeleteContextObserver();
