@@ -1,6 +1,6 @@
 # Chat-Pro
 
-[English](README.md) | 简体中文
+[English](README.en-US.md) | 简体中文
 
 基于 Chat-Demo 增加了一些新功能，使其更适配日常使用。
 
