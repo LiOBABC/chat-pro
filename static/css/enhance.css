@@ -1370,7 +1370,7 @@ body.dark .ds-provider-radio {
   height: 11px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 20%, transparent);
+  background: rgba(127, 127, 127, 0.22);
   cursor: ns-resize;
   touch-action: none;
   transition: background-color .16s ease;
@@ -1379,6 +1379,12 @@ body.dark .ds-provider-radio {
 .ds-provider-prompt-wrap:focus-within .ds-provider-prompt-resize,
 .ds-provider-prompt-resize:hover {
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 30%, transparent);
+}
+
+.ds-provider-prompt-wrap:focus-within .ds-provider-prompt-resize::before {
+  background: var(--dsw-alias-brand-primary, #4d6bfe);
+  opacity: .92;
+  box-shadow: 0 -4px 0 color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 58%, transparent);
 }
 
 .ds-provider-prompt-resize::before {
@@ -1390,9 +1396,9 @@ body.dark .ds-provider-radio {
   height: 2px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: var(--dsw-alias-brand-primary, #4d6bfe);
-  opacity: .92;
-  box-shadow: 0 -4px 0 color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 58%, transparent);
+  background: rgba(127, 127, 127, 0.72);
+  opacity: 1;
+  box-shadow: 0 -4px 0 rgba(127, 127, 127, 0.42);
 }
 
 /* ------------------------------------------------------------------
@@ -1412,3 +1418,27 @@ body.dark .ds-provider-radio {
   border-color: rgba(255,255,255,.09) !important;
   box-shadow: 0 10px 26px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08) !important;
 }
+
+/* Remove the hairline divider between stacked settings cells (API 地址 / API Key) */
+.ds-provider-settings .cell-_85c1b + .cell-_85c1b {
+  box-shadow: none;
+}
+
+/* Model menu: scroll when the list is taller than the viewport allows */
+.ds-model-menu {
+  max-height: min(60vh, 420px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ds-model-menu::-webkit-scrollbar {
+  width: 8px;
+}
+.ds-model-menu::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--dsw-alias-label-caption, #9aa0a6) 60%, transparent);
+  border-radius: 999px;
+}
+
+/* Compact vertical spacing for custom provider API URL / Key fields */
+.ds-provider-field-compact{min-height:0 !important;padding:4px 0 !important}
+.ds-provider-field-compact .apiKey-_85c1b{gap:6px;padding-bottom:0}
