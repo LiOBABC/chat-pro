@@ -1343,6 +1343,14 @@ body.dark .ds-provider-radio {
   background: transparent;
 }
 
+/* Custom provider helper text */
+.ds-provider-hint {
+  margin-top: 6px;
+  color: var(--dsw-alias-label-secondary, rgba(31, 35, 41, 0.62));
+  font-size: 12px;
+  line-height: 18px;
+}
+
 /* System prompt: centered vertical resize grip */
 .ds-provider-prompt-wrap {
   position: relative;
@@ -1362,9 +1370,15 @@ body.dark .ds-provider-radio {
   height: 11px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 10%, transparent);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 20%, transparent);
   cursor: ns-resize;
   touch-action: none;
+  transition: background-color .16s ease;
+}
+
+.ds-provider-prompt-wrap:focus-within .ds-provider-prompt-resize,
+.ds-provider-prompt-resize:hover {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 30%, transparent);
 }
 
 .ds-provider-prompt-resize::before {
@@ -1377,6 +1391,24 @@ body.dark .ds-provider-radio {
   transform: translate(-50%, -50%);
   border-radius: 999px;
   background: var(--dsw-alias-brand-primary, #4d6bfe);
-  opacity: .62;
-  box-shadow: 0 -4px 0 color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 38%, transparent);
+  opacity: .92;
+  box-shadow: 0 -4px 0 color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 58%, transparent);
+}
+
+/* ------------------------------------------------------------------
+   Dark mode: 提示框 (toast + tooltip) — slightly lifted deep gray with
+   a soft vertical sheen, hairline border and inner top highlight.
+   ------------------------------------------------------------------ */
+[data-ds-dark-theme] {
+  --dsw-alias-toast-bg: #202022 !important;
+}
+[data-ds-dark-theme] .toast-b959a3 {
+  background-image: linear-gradient(180deg, #262628 0%, #1f1f21 100%) !important;
+  border-color: rgba(255,255,255,.09) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+[data-ds-dark-theme] .tooltip-_94788 {
+  background: linear-gradient(180deg, #232325 0%, #1b1b1d 100%) !important;
+  border-color: rgba(255,255,255,.09) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08) !important;
 }
